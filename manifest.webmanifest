@@ -1,0 +1,18 @@
+{
+  "name": "Suite Libre",
+  "short_name": "Suite Libre",
+  "description": "QR, flou, photos, conversions, notes, mots de passe : des outils dans le navigateur, sans compte ni pistage, qui marchent hors ligne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#0b0d1a",
+  "theme_color": "#0b0d1a",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "suite-libre.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

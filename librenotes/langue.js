@@ -115,3 +115,13 @@
   traduire(document.body);
   menus();
 })();
+
+// Hors ligne : enregistre le service worker (sw.js, à la racine de la suite) quand la page vient d'un serveur.
+// L'adresse est déduite du lien vers le manifeste. Aucun effet pour un fichier ouvert directement (version hors ligne).
+(function () {
+  const m = document.querySelector('link[rel="manifest"]');
+  if (!m || !("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register(new URL("sw.js", m.href)).catch(() => {});
+  });
+})();

@@ -12,6 +12,7 @@ import base64
 import hashlib
 import pathlib
 import re
+import pwa
 from verifier_ressources import ressources_non_integrees
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -38,6 +39,8 @@ def construire(dossier: str, nom: str) -> pathlib.Path:
 
     # Icône (favicon et icône d'écran d'accueil)
     html = re.sub(r'href="([a-z0-9-]+\.svg)"', lambda m: f'href="{data_uri(d / m.group(1), "image/svg+xml")}"', html)
+    # Le manifeste et le service worker n'ont pas de sens dans un fichier isolé
+    html = re.sub(r'<link rel="manifest"[^>]*>\n?', "", html)
     # Polices
     html = re.sub(r"url\((fonts/[a-z0-9-]+\.woff2)\)", lambda m: f"url({data_uri(d / m.group(1), 'font/woff2')})", html)
 
@@ -73,6 +76,8 @@ def construire(dossier: str, nom: str) -> pathlib.Path:
 
 
 def main() -> None:
+    if pwa.ecrire():
+        print("sw.js mis à jour")
     lignes = []
     for dossier, nom in OUTILS.items():
         f = construire(dossier, nom)

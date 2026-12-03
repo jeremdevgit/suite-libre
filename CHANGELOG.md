@@ -4,11 +4,13 @@
 
 - Sécurité : la liste des zones de LibreMedias (Flouter) échappe désormais toutes les valeurs insérées dans la page (alerte CodeQL js/xss-through-dom).
 - LibreRR : bibliothèque qr-code-styling mise à jour de 1.8.4 à 1.9.2.
+- **Mode hors ligne et application installable (PWA)** : manifeste web (icônes tirées de `suite-libre.svg`) et service worker `sw.js` qui garde toute la suite en cache après une première visite. Un seul cache par version (nom = empreinte du contenu) : une page n'est jamais servie à moitié à jour ; la nouvelle version s'installe à côté, prend la main à la fermeture des onglets ouverts, puis les anciens caches sont supprimés. Aucune requête vers un tiers. `python3 pwa.py` (appelé par `construire.py`) régénère la liste et la version ; un test vérifie que `sw.js` est à jour.
 
 ### English
 
 - Security: the LibreMedias (Blur) zone list now escapes every value inserted into the page (CodeQL js/xss-through-dom alert).
 - LibreRR: bundled qr-code-styling updated from 1.8.4 to 1.9.2.
+- **Offline mode and installable app (PWA)**: web manifest (icons from `suite-libre.svg`) and `sw.js` service worker keeping the whole suite cached after a first visit. One cache per version (named after a content hash), so a page is never served half-updated; a new version installs alongside, takes over once open tabs are closed, then old caches are deleted. No third-party requests. `python3 pwa.py` (run by `construire.py`) regenerates the list and version; a test checks `sw.js` is up to date.
 
 ## 2.0.0 — 2026-11-18 — LibreMedias
 
