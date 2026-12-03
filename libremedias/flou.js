@@ -289,8 +289,8 @@
     const n = {};
     $("zones").innerHTML = zones.length ? zones.map((z) => {
       n[z.shape] = (n[z.shape] || 0) + 1;
-      const fx = EFFETS[z.effect] + (z.effect === "masque" ? "" : " " + z.strength + " %");
-      return `<div class="zitem" data-id="${z.id}" aria-current="${z.id === sel}"><button class="zname">${FORMES[z.shape]} ${n[z.shape]} <small>· ${esc(fx)}</small></button>
+      const fx = (EFFETS[z.effect] ?? "") + (z.effect === "masque" ? "" : " " + z.strength + " %");
+      return `<div class="zitem" data-id="${esc(+z.id)}" aria-current="${z.id === sel}"><button class="zname">${esc(FORMES[z.shape] ?? "")} ${esc(n[z.shape])} <small>· ${esc(fx)}</small></button>
         <button class="iconbtn" data-del aria-label="${trad("Supprimer cette zone")}" title="${trad("Supprimer")}">×</button></div>`;
     }).join("") : '<div class="empty">' + trad("Aucune zone. Dessine sur l’image ce qu’il faut cacher.") + "</div>";
     const ok = !!src;
