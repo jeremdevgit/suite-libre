@@ -1,8 +1,8 @@
 {
   "name": "Suite Libre",
   "short_name": "Suite Libre",
-  "description": "QR, flou, photos, conversions, notes, mots de passe : des outils dans le navigateur, sans compte ni pistage, qui marchent hors ligne.",
-  "lang": "fr",
+  "description": "Privacy-friendly tools that run in your browser and work offline: QR codes, blur, photos, conversion, notes, passwords.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "id": "./",

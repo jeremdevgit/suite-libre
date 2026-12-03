@@ -9,6 +9,7 @@ ce qui déclenche la mise à jour du cache chez les utilisateurs.
 import hashlib
 import pathlib
 import re
+import subprocess
 
 RACINE = pathlib.Path(__file__).resolve().parent
 DOSSIERS_IGNORES = {".git", ".github", "dist", "tests", "captures", "licences-tiers", "__pycache__", "node_modules"}
@@ -16,13 +17,27 @@ EXTENSIONS = {".html", ".js", ".css", ".svg", ".woff2", ".png", ".webmanifest"}
 BLOC = re.compile(r"// @@GENERE-DEBUT\n.*?// @@GENERE-FIN", re.S)
 
 
-def fichiers() -> list[str]:
+def _suivis(racine: pathlib.Path, repli: bool) -> list[str]:
+    """Fichiers suivis par git : un fichier non suivi (brouillon, copie locale) n'entre jamais dans le cache."""
+    try:
+        sortie = subprocess.run(["git", "-C", str(racine), "ls-files", "-z"], check=True, capture_output=True).stdout
+    except (OSError, subprocess.CalledProcessError) as e:
+        if repli:
+            return [f.relative_to(racine).as_posix() for f in racine.rglob("*")]
+        raise RuntimeError(
+            f"{racine} n'est pas un dépôt git utilisable (git ls-files a échoué) : lance pwa.py depuis un clone, "
+            "ou passe repli=True pour lister les fichiers du dossier sans git."
+        ) from e
+    return [x for x in sortie.decode("utf-8").split("\0") if x]
+
+
+def fichiers(racine: pathlib.Path = RACINE, repli: bool = False) -> list[str]:
     liste = []
-    for f in sorted(RACINE.rglob("*")):
-        rel = f.relative_to(RACINE)
-        if not f.is_file() or DOSSIERS_IGNORES & set(rel.parts) or f.suffix not in EXTENSIONS or rel.as_posix() == "sw.js":
+    for rel in sorted(_suivis(racine, repli)):
+        p = pathlib.PurePosixPath(rel)
+        if DOSSIERS_IGNORES & set(p.parts) or p.suffix not in EXTENSIONS or rel == "sw.js" or not (racine / rel).is_file():
             continue
-        liste.append(rel.as_posix())
+        liste.append(rel)
     return liste
 
 
@@ -36,10 +51,10 @@ def urls() -> list[str]:
     return sorted(set(res))
 
 
-def version() -> str:
+def version(racine: pathlib.Path = RACINE) -> str:
     h = hashlib.sha256()
-    for f in fichiers():
-        h.update(f.encode() + b"\0" + (RACINE / f).read_bytes() + b"\0")
+    for f in fichiers(racine):
+        h.update(f.encode() + b"\0" + (racine / f).read_bytes() + b"\0")
     return h.hexdigest()[:12]
 
 

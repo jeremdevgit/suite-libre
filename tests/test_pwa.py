@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later — Copyright (C) 2026 jeremdevgit
 import json
 import pathlib
+import subprocess
+import tempfile
 import unittest
 import pwa
 
@@ -29,6 +31,39 @@ class Pwa(unittest.TestCase):
             self.assertIn('rel="manifest"', html, p)
     def test_version_change_avec_le_contenu(self):
         self.assertRegex(pwa.version(), r"^[0-9a-f]{12}$")
+        with tempfile.TemporaryDirectory() as d:
+            r = pathlib.Path(d)
+            git(r, "init", "-q")
+            (r / "index.html").write_text("<p>a</p>", encoding="utf-8")
+            git(r, "add", ".")
+            v1 = pwa.version(r)
+            self.assertEqual(v1, pwa.version(r))
+            (r / "index.html").write_text("<p>b</p>", encoding="utf-8")
+            self.assertNotEqual(v1, pwa.version(r))
+    def test_fichiers_non_suivis_ignores(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = pathlib.Path(d)
+            git(r, "init", "-q")
+            (r / "index.html").write_text("x", encoding="utf-8")
+            git(r, "add", ".")
+            v1 = pwa.version(r)
+            (r / "brouillon.js").write_text("y", encoding="utf-8")
+            self.assertEqual(pwa.fichiers(r), ["index.html"])
+            self.assertEqual(v1, pwa.version(r))
+    def test_hors_depot_git_erreur_claire_et_repli(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = pathlib.Path(d)
+            (r / "index.html").write_text("x", encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "git"):
+                pwa.fichiers(r)
+            self.assertEqual(pwa.fichiers(r, repli=True), ["index.html"])
+    def test_icone_tactile_des_pages(self):
+        for d in ("librerr", "libremedias", "libreconvert", "librenotes", "librepass"):
+            html = (RACINE / d / "index.html").read_text(encoding="utf-8")
+            self.assertIn('rel="apple-touch-icon" href="../icones/icone-192.png"', html, d)
+
+def git(r, *a):
+    subprocess.run(["git", "-C", str(r), *a], check=True, capture_output=True)
 
 if __name__ == "__main__":
     unittest.main()

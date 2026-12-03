@@ -5,7 +5,7 @@
 // jamais servie à moitié à jour : elle et ses scripts viennent du même cache. Une nouvelle version s'installe à
 // côté, ne prend la main qu'une fois les anciens onglets fermés, puis supprime les anciens caches.
 // @@GENERE-DEBUT
-const VERSION = "9534bb624861";
+const VERSION = "c4e4d73013e5";
 const RESSOURCES = [
   "./",
   "icones/icone-192.png",
@@ -105,6 +105,12 @@ self.addEventListener("fetch", (e) => {
     const cache = await caches.open(CACHE);
     const trouve = await cache.match(r, { ignoreSearch: true });
     if (trouve) return trouve;
+    // Navigation vers un dossier sans « / » final (…/librerr) : on redirige vers …/librerr/, déjà en cache.
+    // (Servir l'index tel quel casserait les adresses relatives de la page.)
+    if (r.mode === "navigate" && !url.pathname.endsWith("/")) {
+      const dossier = new URL(url.pathname + "/", url);
+      if (await cache.match(dossier)) return Response.redirect(dossier.href + url.search + url.hash, 302);
+    }
     return fetch(r); // hors liste : réseau, sans jamais le garder (pas de mélange de versions)
   })());
 });
