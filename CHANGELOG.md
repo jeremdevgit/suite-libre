@@ -1,6 +1,6 @@
 # Historique des versions
 
-## Non publié / Unreleased
+## 2.1.0 — 2026-12-03 — Application hors ligne
 
 - Sécurité : la liste des zones de LibreMedias (Flouter) échappe désormais toutes les valeurs insérées dans la page (alerte CodeQL js/xss-through-dom).
 - LibreRR : bibliothèque qr-code-styling mise à jour de 1.8.4 à 1.9.2.
