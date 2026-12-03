@@ -1,5 +1,15 @@
 # Historique des versions
 
+## Non publié / Unreleased
+
+- Sécurité : la liste des zones de LibreMedias (Flouter) échappe désormais toutes les valeurs insérées dans la page (alerte CodeQL js/xss-through-dom).
+- LibreRR : bibliothèque qr-code-styling mise à jour de 1.8.4 à 1.9.2.
+
+### English
+
+- Security: the LibreMedias (Blur) zone list now escapes every value inserted into the page (CodeQL js/xss-through-dom alert).
+- LibreRR: bundled qr-code-styling updated from 1.8.4 to 1.9.2.
+
 ## 2.0.0 — 2026-11-18 — LibreMedias
 
 - **Nouvel outil LibreMedias**, l’outil photo et vidéo tout-en-un. Il **remplace LibreFlou et LibreImage**, qui deviennent ses onglets Flouter et Alléger et convertir. Tout se passe dans le navigateur, sans dépendance ni réseau.
