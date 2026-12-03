@@ -39,6 +39,7 @@ def construire(dossier: str, nom: str) -> pathlib.Path:
 
     # Icône (favicon et icône d'écran d'accueil)
     html = re.sub(r'href="([a-z0-9-]+\.svg)"', lambda m: f'href="{data_uri(d / m.group(1), "image/svg+xml")}"', html)
+    html = re.sub(r'href="(\.\./icones/[a-z0-9-]+\.png)"', lambda m: f'href="{data_uri((d / m.group(1)).resolve(), "image/png")}"', html)
     # Le manifeste et le service worker n'ont pas de sens dans un fichier isolé
     html = re.sub(r'<link rel="manifest"[^>]*>\n?', "", html)
     # Polices
