@@ -2,10 +2,12 @@
 // Service worker de la suite Libre : fait fonctionner tous les outils hors ligne.
 // Les deux lignes entre les repères sont écrites par pwa.py (appelé par construire.py) : ne pas les modifier à la main.
 // Principe : toutes les ressources d'une version sont dans UN SEUL cache, nommé d'après la version. Une page n'est
-// jamais servie à moitié à jour : elle et ses scripts viennent du même cache. Une nouvelle version s'installe à
+// jamais construite à moitié : ses fichiers viennent tous du même cache (tout ou rien à l'installation). Un onglet resté
+// ouvert pendant une mise à jour peut toutefois charger plus tard un fichier de la nouvelle version : maj.js propose
+// alors de recharger (bandeau « Nouvelle version disponible »). Une nouvelle version s'installe à
 // côté, ne prend la main qu'une fois les anciens onglets fermés, puis supprime les anciens caches.
 // @@GENERE-DEBUT
-const VERSION = "9e846e644be6";
+const VERSION = "c6d5c37d9bbf";
 const RESSOURCES = [
   "./",
   "icones/icone-192.png",

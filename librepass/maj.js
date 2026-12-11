@@ -114,20 +114,22 @@
   // Version en ligne : le service worker télécharge la nouvelle version dans un cache à côté, puis attend.
   function surveillerServiceWorker(env) {
     const sw = env.serviceWorker;
+    const avaitUnControleur = !!sw.controller; // sans contrôleur, controllerchange = première installation : rien à proposer
     let demande = false, recharge = false;
-    function proposer(attente) {
+    const recharger = () => { if (recharge) return; recharge = true; env.recharger(); };
+    function bandeauRecharger(action) {
       if (env.document.querySelector("[data-maj]")) return;
       const b = bandeau(env.document, env.trad("Nouvelle version disponible"), []);
-      b.appendChild(bouton(env.document, env.trad("Recharger"), () => {
-        demande = true;
-        attente.postMessage({ type: "SKIP_WAITING" });
-      }));
+      b.appendChild(bouton(env.document, env.trad("Recharger"), action));
     }
-    // Rechargement une seule fois, et seulement si l'utilisateur l'a demandé (jamais de boucle)
+    function proposer(attente) {
+      bandeauRecharger(() => { demande = true; attente.postMessage({ type: "SKIP_WAITING" }); });
+    }
+    // Rechargement une seule fois (jamais de boucle). Si cet onglet l'a demandé : on recharge. Sinon, un autre onglet
+    // a activé la nouvelle version : cet onglet garde sa page d'origine et propose de recharger (pas d'écrasement).
     sw.addEventListener("controllerchange", () => {
-      if (!demande || recharge) return;
-      recharge = true;
-      env.recharger();
+      if (demande) return recharger();
+      if (avaitUnControleur && !recharge) bandeauRecharger(recharger);
     });
     env.inscription.then((reg) => {
       if (!reg) return;
@@ -140,6 +142,7 @@
       // Vérifie aussi de temps en temps si l'application reste ouverte longtemps
       env.minuteur(() => { reg.update().catch(() => {}); }, 6 * 3600 * 1000);
     });
+    return env.inscription;
   }
 
   const api = { analyser, comparer, reglageActif, chercher, afficherRelease, afficherReglage, lancerHorsLigne, surveillerServiceWorker, CLE_REGLAGE };

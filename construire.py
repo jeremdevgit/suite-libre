@@ -11,6 +11,7 @@ fonctionne entièrement hors ligne.
 """
 import base64
 import hashlib
+import os
 import pathlib
 import re
 import pwa
@@ -39,6 +40,9 @@ def version_courante() -> str:
     m = re.search(r"^## (\d+\.\d+\.\d+) ", (RACINE / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
     if not m:
         raise SystemExit("CHANGELOG.md : aucune version trouvée")
+    demandee = os.environ.get("VERSION", "").strip()
+    if demandee and demandee != m.group(1):
+        raise SystemExit(f"VERSION={demandee} diffère du premier titre du CHANGELOG ({m.group(1)})")
     return m.group(1)
 
 

@@ -8,7 +8,7 @@ const M = require("../maj.js");
 // Mini document : suffisant pour compter ce qui est ajouté et lire le texte (jamais interprété comme HTML)
 function faux() {
   const el = (t) => ({ tag: t, children: [], style: {}, attrs: {}, textContent: "", setAttribute(k, v) { this.attrs[k] = v; },
-    appendChild(c) { this.children.push(c); return c; }, addEventListener() {}, remove() { this.enleve = true; } });
+    appendChild(c) { this.children.push(c); return c; }, addEventListener(ev, f) { this.ecouteurs = this.ecouteurs || {}; this.ecouteurs[ev] = f; }, click() { this.ecouteurs && this.ecouteurs.click && this.ecouteurs.click(); }, remove() { this.enleve = true; } });
   const body = el("body");
   return { body, createElement: el, createTextNode: (t) => ({ texte: t }), querySelector: () => null };
 }
@@ -83,4 +83,78 @@ test("réglage : actif par défaut, désactivé par « 0 », enregistré", () =>
   assert.strictEqual(M.reglageActif(stock("1")), true);
   assert.strictEqual(M.reglageActif(stock("0")), false);
   assert.strictEqual(M.reglageActif({ getItem() { throw new Error("refusé"); } }), true);
+});
+
+// Faux service worker : écouteurs enregistrés, déclenchables à la main
+function fauxSW(controleur) {
+  const ecout = {};
+  const attente = { messages: [], postMessage(m) { this.messages.push(m); }, state: "installed", addEventListener() {} };
+  const reg = { waiting: null, installing: null, ecout: {}, addEventListener(t, f) { this.ecout[t] = f; }, update: async () => {} };
+  const sw = { controller: controleur ? {} : null, addEventListener(t, f) { ecout[t] = f; }, declencher: (t) => ecout[t]() };
+  return { sw, reg, attente };
+}
+function fauxDocAvecBandeaux() {
+  const d = faux();
+  d.querySelector = () => d.body.children.find((c) => c.attrs && "data-maj" in c.attrs) || null;
+  d.bandeaux = () => d.body.children.filter((c) => c.attrs && "data-maj" in c.attrs);
+  return d;
+}
+function lancerSW(f, d, opts = {}) {
+  const sortie = { rechargements: 0, minuteurs: 0 };
+  const p = M.surveillerServiceWorker({ document: d, trad, serviceWorker: f.sw, inscription: Promise.resolve(f.reg),
+    recharger: () => { sortie.rechargements++; }, minuteur: () => { sortie.minuteurs++; } });
+  sortie.p = p;
+  return sortie;
+}
+test("service worker : nouvelle version prête -> bandeau ; un clic demande la prise en main, un seul rechargement", async () => {
+  const f = fauxSW(true), d = fauxDocAvecBandeaux();
+  const s = lancerSW(f, d);
+  await s.p;
+  f.reg.installing = f.attente;
+  const etat = { cb: null };
+  f.attente.addEventListener = (t, cb) => { etat.cb = cb; };
+  f.reg.ecout.updatefound();
+  etat.cb(); // statechange : installed, avec un contrôleur existant
+  assert.strictEqual(d.bandeaux().length, 1);
+  assert.strictEqual(d.bandeaux()[0].children[0].textContent, "Nouvelle version disponible");
+  // pas de rechargement avant le clic
+  f.sw.declencher("controllerchange");
+  assert.strictEqual(s.rechargements, 0);
+  d.bandeaux()[0].children[1].click();
+  assert.deepStrictEqual(f.attente.messages, [{ type: "SKIP_WAITING" }]);
+  f.sw.declencher("controllerchange");
+  f.sw.declencher("controllerchange");
+  assert.strictEqual(s.rechargements, 1, "un seul rechargement, pas de boucle");
+});
+
+test("service worker : première installation (aucun contrôleur) -> aucun bandeau ni rechargement", async () => {
+  const f = fauxSW(false), d = fauxDocAvecBandeaux();
+  const s = lancerSW(f, d);
+  await s.p;
+  f.sw.declencher("controllerchange");
+  assert.strictEqual(d.bandeaux().length, 0);
+  assert.strictEqual(s.rechargements, 0);
+});
+
+test("service worker : onglet passif (autre onglet a activé la version) -> bandeau, rechargement seulement après clic, une fois", async () => {
+  const f = fauxSW(true), d = fauxDocAvecBandeaux();
+  const s = lancerSW(f, d);
+  await s.p;
+  f.sw.declencher("controllerchange");
+  assert.strictEqual(d.bandeaux().length, 1);
+  assert.strictEqual(s.rechargements, 0);
+  f.sw.declencher("controllerchange"); // pas de second bandeau
+  assert.strictEqual(d.bandeaux().length, 1);
+  d.bandeaux()[0].children[1].click();
+  d.bandeaux()[0].children[1].click();
+  assert.strictEqual(s.rechargements, 1);
+});
+
+test("service worker : version déjà en attente au chargement -> bandeau", async () => {
+  const f = fauxSW(true), d = fauxDocAvecBandeaux();
+  f.reg.waiting = f.attente;
+  const s = lancerSW(f, d);
+  await s.p;
+  assert.strictEqual(d.bandeaux().length, 1);
+  assert.strictEqual(s.minuteurs, 1);
 });

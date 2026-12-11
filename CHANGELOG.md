@@ -4,11 +4,13 @@
 
 - **Avis de mise à jour** (`maj.js`). Version en ligne et application installée : quand le service worker a préparé une nouvelle version, un bandeau « Nouvelle version disponible — Recharger » apparaît ; le rechargement n'a lieu qu'après un clic, une seule fois (pas de boucle). Fichiers hors ligne : à l'ouverture, si l'on est en ligne et si le réglage « Rechercher les mises à jour automatiquement » (en bas de page, activé par défaut, enregistré dans le navigateur) est actif, une requête vers `api.github.com/repos/jeremdevgit/suite-libre/releases/latest` ; si la version publiée est plus récente, un bandeau avec un lien vers la release. Rien n'est remplacé automatiquement, aucune donnée n'est envoyée, la réponse est validée et affichée en texte brut. Seule la CSP des fichiers hors ligne ajoute `https://api.github.com` à `connect-src`. Textes en 8 langues, tests de comparaison de versions et d'affichage.
 - Première version avec ce système : dernière installation manuelle (les fichiers hors ligne déjà téléchargés ne le contiennent pas).
+- Avis de mise à jour : un onglet resté ouvert pendant qu'un autre active la nouvelle version propose lui aussi « Recharger » (sans recharger seul). `construire.py` lit la variable `VERSION` de la release et échoue si elle diffère du premier titre du CHANGELOG.
 
 ### English
 
 - **Update notice** (`maj.js`). Online version and installed app: once the service worker has prepared a new version, a "New version available — Reload" banner appears; the reload happens only after a click, once (no loop). Offline files: on opening, if online and the "Check for updates automatically" setting (bottom of the page, on by default, stored in the browser) is on, one request to `api.github.com/repos/jeremdevgit/suite-libre/releases/latest`; if the published version is newer, a banner with a link to the release. Nothing is replaced automatically, no data is sent, the response is validated and shown as plain text. Only the offline files' CSP adds `https://api.github.com` to `connect-src`. Texts in 8 languages, tests for version comparison and display.
 - First version with this system: last manual install (offline files already downloaded do not contain it).
+- Update notice: a tab left open while another one activates the new version also offers "Reload" (it never reloads by itself). `construire.py` reads the release's `VERSION` variable and fails if it differs from the first CHANGELOG title.
 
 ## 2.1.0 — 2026-12-03 — Application hors ligne
 

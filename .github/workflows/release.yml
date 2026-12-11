@@ -18,7 +18,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: python3 -m unittest discover -s tests -v
       - run: node --test tests/*.test.js
-      - run: python3 construire.py
+      - name: Construire les fichiers hors ligne
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 construire.py
       - name: Publier la Release
         env:
           GH_TOKEN: ${{ github.token }}
