@@ -1,6 +1,6 @@
 # Historique des versions
 
-## Non publié
+## 2.2.0 — 2026-12-11 — Avis de mise à jour
 
 - **Avis de mise à jour** (`maj.js`). Version en ligne et application installée : quand le service worker a préparé une nouvelle version, un bandeau « Nouvelle version disponible — Recharger » apparaît ; le rechargement n'a lieu qu'après un clic, une seule fois (pas de boucle). Fichiers hors ligne : à l'ouverture, si l'on est en ligne et si le réglage « Rechercher les mises à jour automatiquement » (en bas de page, activé par défaut, enregistré dans le navigateur) est actif, une requête vers `api.github.com/repos/jeremdevgit/suite-libre/releases/latest` ; si la version publiée est plus récente, un bandeau avec un lien vers la release. Rien n'est remplacé automatiquement, aucune donnée n'est envoyée, la réponse est validée et affichée en texte brut. Seule la CSP des fichiers hors ligne ajoute `https://api.github.com` à `connect-src`. Textes en 8 langues, tests de comparaison de versions et d'affichage.
 - Première version avec ce système : dernière installation manuelle (les fichiers hors ligne déjà téléchargés ne le contiennent pas).
