@@ -50,6 +50,7 @@ Every tool runs **entirely in your browser**: nothing is sent to a server. Each 
 
 - **Nothing leaves your device**: no server, cookies, analytics, or fonts and scripts from other sites.
 - A **strict Content Security Policy** on every page blocks any outside connection; offline files allow each script by its **SHA-256 hash**, so a modified file refuses to run.
+- **One exception, in the offline files only**: when opened while online, the file asks GitHub (`api.github.com`) for the latest published version and shows a banner with a link if it is newer. No data about you is sent (no cookie, no identifier), nothing replaces itself, and the "Check for updates automatically" box at the bottom of the page turns it off. The online version contacts no third party: it only offers "New version available — Reload".
 - LibrePass uses the browser's cryptographic generator (`crypto.getRandomValues`) without bias; LibreImage and LibreFlou output images with no metadata.
 
 ## Build and host

@@ -20,6 +20,15 @@ class Pwa(unittest.TestCase):
             self.assertIn(f, res)
         self.assertNotIn("sw.js", res)
         self.assertFalse([u for u in res if u.startswith(("http:", "https:", "//"))])
+    def test_maj_js_identique_partout_et_charge_apres_langue(self):
+        ref = (RACINE / "maj.js").read_text(encoding="utf-8")
+        for d in ("librerr", "libremedias", "libreconvert", "librenotes", "librepass"):
+            self.assertEqual((RACINE / d / "maj.js").read_text(encoding="utf-8"), ref, d)
+        for p in ("index.html", "librerr/index.html", "libremedias/index.html", "libreconvert/index.html", "librenotes/index.html", "librepass/index.html"):
+            html = (RACINE / p).read_text(encoding="utf-8")
+            self.assertIn('<script src="langue.js"></script>\n<script src="maj.js"></script>', html, p)
+    def test_sw_accepte_la_demande_de_rechargement(self):
+        self.assertIn("SKIP_WAITING", (RACINE / "sw.js").read_text(encoding="utf-8"))
     def test_manifeste(self):
         m = json.loads((RACINE / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(m["display"], "standalone")
