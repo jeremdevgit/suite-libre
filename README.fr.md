@@ -50,6 +50,7 @@ Chaque outil fonctionne **entièrement dans votre navigateur** : rien n'est envo
 
 - **Rien ne quitte votre appareil** : ni serveur, ni cookies, ni statistiques, ni polices ou scripts venus d'un autre site.
 - Une **politique de sécurité du contenu (CSP) stricte** sur chaque page bloque toute connexion extérieure ; dans les fichiers hors ligne, chaque script est autorisé par son **empreinte SHA-256**, donc un fichier modifié refuse de s'exécuter.
+- **Une seule exception, dans les fichiers hors ligne** : à l'ouverture, si vous êtes en ligne, le fichier demande à GitHub (`api.github.com`) quelle est la dernière version publiée et affiche un bandeau avec un lien si elle est plus récente. Aucune donnée vous concernant n'est envoyée (ni cookie, ni identifiant), rien ne se remplace tout seul, et la case « Rechercher les mises à jour automatiquement » en bas de page le désactive. La version en ligne, elle, ne contacte aucun tiers : elle propose seulement « Nouvelle version disponible — Recharger ».
 - LibrePass utilise le générateur cryptographique du navigateur (`crypto.getRandomValues`) sans biais ; LibreImage et LibreFlou produisent des images sans métadonnées.
 
 ## Construire et héberger

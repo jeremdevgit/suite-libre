@@ -6,7 +6,8 @@ Usage : python3 construire.py        (Python 3.8 ou plus récent, aucune dépend
 
 Chaque fichier produit embarque son icône, ses polices et ses scripts. Sa politique de sécurité (CSP)
 n'autorise que les scripts dont l'empreinte SHA-256 correspond exactement au code de ce dépôt, et
-n'autorise aucune connexion réseau : l'outil fonctionne entièrement hors ligne.
+n'autorise qu'une connexion : api.github.com, pour l'avis de mise à jour (maj.js, désactivable) ; l'outil
+fonctionne entièrement hors ligne.
 """
 import base64
 import hashlib
@@ -33,6 +34,14 @@ def empreinte(code: str) -> str:
     return "'sha256-" + base64.b64encode(hashlib.sha256(code.encode("utf-8")).digest()).decode("ascii") + "'"
 
 
+def version_courante() -> str:
+    """Numéro de la dernière version publiée au CHANGELOG (la section « Non publié » est ignorée)."""
+    m = re.search(r"^## (\d+\.\d+\.\d+) ", (RACINE / "CHANGELOG.md").read_text(encoding="utf-8"), re.M)
+    if not m:
+        raise SystemExit("CHANGELOG.md : aucune version trouvée")
+    return m.group(1)
+
+
 def construire(dossier: str, nom: str) -> pathlib.Path:
     d = RACINE / dossier
     html = (d / "index.html").read_text(encoding="utf-8")
@@ -50,6 +59,7 @@ def construire(dossier: str, nom: str) -> pathlib.Path:
 
     def integrer(m):
         code = (d / m.group(1)).read_text(encoding="utf-8").replace("</script", "<\\/script")
+        code = code.replace("@@VERSION@@", version_courante())
         empreintes.append(empreinte(code))
         return f"<script>{code}</script>"
 
@@ -58,7 +68,7 @@ def construire(dossier: str, nom: str) -> pathlib.Path:
         raise SystemExit(f"{dossier} : aucun script trouvé")
 
     csp = ("default-src 'none'; script-src " + " ".join(empreintes) + "; style-src 'unsafe-inline'; "
-           "img-src data: blob:; font-src data:; connect-src data: blob:; media-src data: blob:; worker-src blob:; "
+           "img-src data: blob:; font-src data:; connect-src data: blob: https://api.github.com; media-src data: blob:; worker-src blob:; "
            "base-uri 'none'; form-action 'none'; object-src 'none'")
     html, n = re.subn(r'<meta http-equiv="Content-Security-Policy" content="[^"]*">',
                       f'<meta http-equiv="Content-Security-Policy" content="{csp}">', html)

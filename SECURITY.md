@@ -18,6 +18,7 @@ Only the latest release (*Releases* page) receives fixes.
 - All processing happens in the browser: no data is sent to a server.
 - Every page enforces a strict Content Security Policy (CSP); in the offline versions, each script is allowed by its SHA-256 hash.
 - No external resource (script, font, image) is loaded.
+- One exception, in the offline files only: when opened online, a file queries `api.github.com` (latest release) to show an update banner. No data about you is sent, nothing is replaced automatically, the answer is validated and shown as plain text, and the "Check for updates automatically" box turns it off. The CSP of offline files allows only `https://api.github.com` for connections.
 
 ## Out of scope
 
@@ -44,6 +45,7 @@ Seule la dernière version publiée (page *Releases*) reçoit des correctifs.
 - Tout le traitement se fait dans le navigateur : aucune donnée n'est envoyée à un serveur.
 - Chaque page applique une politique de sécurité du contenu (CSP) stricte ; dans les versions hors ligne, chaque script est autorisé par son empreinte SHA-256.
 - Aucune ressource externe (script, police, image) n'est chargée.
+- Une seule exception, dans les fichiers hors ligne : à l'ouverture en ligne, un fichier interroge `api.github.com` (dernière version publiée) pour afficher un bandeau de mise à jour. Aucune donnée vous concernant n'est envoyée, rien ne se remplace automatiquement, la réponse est validée et affichée en texte brut, et la case « Rechercher les mises à jour automatiquement » le désactive. La CSP des fichiers hors ligne n'autorise que `https://api.github.com` comme connexion.
 
 ## Hors périmètre
 

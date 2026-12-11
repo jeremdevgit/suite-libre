@@ -5,7 +5,7 @@
 // jamais servie à moitié à jour : elle et ses scripts viennent du même cache. Une nouvelle version s'installe à
 // côté, ne prend la main qu'une fois les anciens onglets fermés, puis supprime les anciens caches.
 // @@GENERE-DEBUT
-const VERSION = "c4e4d73013e5";
+const VERSION = "9e846e644be6";
 const RESSOURCES = [
   "./",
   "icones/icone-192.png",
@@ -21,6 +21,7 @@ const RESSOURCES = [
   "libreconvert/langue.js",
   "libreconvert/libreconvert.js",
   "libreconvert/libreconvert.svg",
+  "libreconvert/maj.js",
   "libreconvert/textes.js",
   "libreflou/",
   "libreflou/index.html",
@@ -38,6 +39,7 @@ const RESSOURCES = [
   "libremedias/langue.js",
   "libremedias/libremedias.svg",
   "libremedias/main.js",
+  "libremedias/maj.js",
   "libremedias/photo.js",
   "libremedias/retouche.js",
   "libremedias/textes.js",
@@ -50,6 +52,7 @@ const RESSOURCES = [
   "librenotes/langue.js",
   "librenotes/librenotes.js",
   "librenotes/librenotes.svg",
+  "librenotes/maj.js",
   "librenotes/textes.js",
   "librepass/",
   "librepass/commun.js",
@@ -59,6 +62,7 @@ const RESSOURCES = [
   "librepass/langue.js",
   "librepass/librepass.js",
   "librepass/librepass.svg",
+  "librepass/maj.js",
   "librepass/textes.js",
   "librerr/",
   "librerr/fonts/figtree-latin.woff2",
@@ -67,8 +71,10 @@ const RESSOURCES = [
   "librerr/langue.js",
   "librerr/librerr.js",
   "librerr/librerr.svg",
+  "librerr/maj.js",
   "librerr/qr-code-styling.js",
   "librerr/textes.js",
+  "maj.js",
   "manifest.webmanifest",
   "suite-libre.svg",
   "suite.css",
@@ -85,6 +91,11 @@ self.addEventListener("install", (e) => {
     // manque, l'installation échoue et la version précédente reste en service.
     await cache.addAll(RESSOURCES.map((u) => new Request(u, { cache: "reload" })));
   })());
+});
+
+// La page demande à prendre la main (bouton « Recharger » de maj.js) : jamais automatiquement.
+self.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
