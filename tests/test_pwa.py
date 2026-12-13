@@ -28,7 +28,12 @@ class Pwa(unittest.TestCase):
             html = (RACINE / p).read_text(encoding="utf-8")
             self.assertIn('<script src="langue.js"></script>\n<script src="maj.js"></script>', html, p)
     def test_sw_accepte_la_demande_de_rechargement(self):
-        self.assertIn("SKIP_WAITING", (RACINE / "sw.js").read_text(encoding="utf-8"))
+        sw = (RACINE / "sw.js").read_text(encoding="utf-8")
+        self.assertIn("SKIP_WAITING", sw)
+        # le gestionnaire « message » refuse toute origine autre que celle de la Suite (alerte CodeQL)
+        gestionnaire = sw.split('self.addEventListener("message"', 1)[1].split("});", 1)[0]
+        self.assertIn("if (origine !== self.location.origin) return;", gestionnaire)
+        self.assertLess(gestionnaire.index("self.location.origin"), gestionnaire.index("skipWaiting"))
     def test_manifeste(self):
         m = json.loads((RACINE / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(m["display"], "standalone")

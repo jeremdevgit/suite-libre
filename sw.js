@@ -97,6 +97,9 @@ self.addEventListener("install", (e) => {
 
 // La page demande à prendre la main (bouton « Recharger » de maj.js) : jamais automatiquement.
 self.addEventListener("message", (e) => {
+  // Seules les pages de la Suite Libre elle-même (même origine) peuvent le demander.
+  const origine = e.origin || (e.source && e.source.url ? new URL(e.source.url).origin : "");
+  if (origine !== self.location.origin) return;
   if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
